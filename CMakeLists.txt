@@ -1,41 +1,35 @@
-cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.28)
 
-include(kvasir/cmake/kvasir.cmake)
+if(NOT KVASIR_ROOT)
+    if(DEFINED ENV{KVASIR_ROOT})
+        set(KVASIR_ROOT $ENV{KVASIR_ROOT})
+    else()
+        message(
+            FATAL_ERROR
+                "KVASIR_ROOT is not set. Please set it as a CMake variable (-DKVASIR_ROOT=<path>) or environment variable (export KVASIR_ROOT=<path>)"
+        )
+    endif()
+endif()
+
+include(${KVASIR_ROOT}/cmake/kvasir.cmake)
 
 project("FlipDot Matrix" VERSION 0.1.0)
 
-include(kvasir/cmake/util.cmake)
+include(${KVASIR_ROOT}/cmake/util.cmake)
 
-add_executable(development src/main.cpp)
-target_configure_kvasir(development
-    OPTIMIZATION_STRATEGY size
-    USE_LOG
-)
+FetchContent_Declare(
+    aglio
+    GIT_REPOSITORY https://github.com/dominicpoeschko/aglio.git
+    GIT_TAG master)
 
-add_subdirectory(aglio)
-add_subdirectory(recreated_goon)
+FetchContent_MakeAvailable(aglio)
 
-recreated_goon_generate(
-        type_descriptors
-        OUTPUT_DIRECTORY type_descriptors
-        FILES src/package.hpp
-)
+kvasir_executable_variants(
+    ""
+    SOURCES
+    src/main.cpp
+    LIBRARIES
+    aglio::aglio
+    OPTIMIZATION
+    size)
 
-#add_subdirectory(mcufont)
-
-#mcufont_generate(sub_font
-#        FONT Hack-Regular.ttf
-#        SIZE 8
-#        ITERATIONS 20
-#        RANGES 0-127)
-
-#mcufont_add_library(development FONTS sub_font)
-
-target_link_libraries(development aglio type_descriptors)
-
-add_executable(release src/main.cpp)
-target_link_libraries(release aglio type_descriptors)
-target_configure_kvasir(release
-    OPTIMIZATION_STRATEGY size
-)
-#mcufont_add_library(release FONTS sub_font)
