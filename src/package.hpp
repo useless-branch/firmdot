@@ -1,4 +1,3 @@
-#include "aglio/type_descriptor.hpp"
 #include <array>
 
 namespace package {
@@ -7,5 +6,3 @@ namespace package {
         std::array<std::uint8_t, 84> matrixData;
     };
 }   // namespace Potentiometer
-
-#include "TypeDescriptor_package.hpp"

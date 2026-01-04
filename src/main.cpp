@@ -8,10 +8,6 @@
 #include "aglio/remote_fmt.hpp"
 //#include "cmake_git_version/version.hpp"
 
-namespace uc_log {
-    inline void log_assert(int line, std::string_view file) { UC_LOG_C("assert in {}:{}", file, line); }
-}   // namespace uc_log
-
 struct Crc {
     using type = std::uint16_t;
     static type calc(std::span<std::byte const> data) {
@@ -60,10 +56,13 @@ int main() {
             if(sna){
                 rxBuffer.push_back(*sna);
                 while(!rxBuffer.empty()){
-                    auto optionalPack = packager::unpack<package::Package>(rxBuffer);
-                    if(optionalPack)
+
+                    package::Package pack{};
+                    auto const bytes_extracted = packager::unpack(rxBuffer, pack);
+                    if(bytes_extracted)
                     {
-                        auto& pack = *optionalPack;
+
+                        rxBuffer.erase(rxBuffer.begin(), std::next(rxBuffer.begin(), static_cast<int>(*bytes_extracted)));
                         //UC_LOG_D("{}", pack);
                         if(pack.panelID == myID){
                             //UC_LOG_D("{}", pack);
